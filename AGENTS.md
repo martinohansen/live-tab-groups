@@ -97,6 +97,10 @@ through `DEFAULTS` and merged with user settings on load.
 - `tabsByExactUrls(urls, matchPattern)`: Find existing tabs matching exact URLs
 - `tabsInGroup(groupId)`: Get all tabs in a group
 
+Sync moves tabs that belong to no PR out of the group instead of closing them.
+Firefox can add a tab opened from a PR tab, such as an Actions job, to the
+group. Active tabs stay until the user leaves them.
+
 Groups are created lazily with tabs to avoid empty-group deletion. When
 `groupId` is `null`, all existing and newly created tabs are collected, then
 `browser.tabs.group()` creates the group and `browser.tabGroups.update()` sets

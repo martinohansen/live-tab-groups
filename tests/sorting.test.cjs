@@ -73,6 +73,7 @@ function backgroundContext(initialTabs, urls, hasGroup = true) {
   const tabs = initialTabs.map(tab => ({ windowId: 1, groupId: -1, active: false, ...tab }));
   const moves = [];
   const removed = [];
+  const ungrouped = [];
   let nextId = 100;
   const reindex = () => tabs.forEach((tab, index) => { tab.index = index; });
   reindex();
@@ -111,6 +112,10 @@ function backgroundContext(initialTabs, urls, hasGroup = true) {
         reindex();
         return groupId;
       },
+      ungroup: async ids => {
+        ungrouped.push(...ids);
+        tabs.filter(tab => ids.includes(tab.id)).forEach(tab => { tab.groupId = -1; });
+      },
       remove: async ids => {
         removed.push(...ids);
         for (const id of ids) tabs.splice(tabs.findIndex(tab => tab.id === id), 1);
@@ -127,7 +132,7 @@ function backgroundContext(initialTabs, urls, hasGroup = true) {
   };
   context.window.LiveTabGroupsProviders["github-prs"].fetchUrls = async () => urls;
   vm.runInContext(source("background.js"), context);
-  return { context, tabs, moves, removed };
+  return { context, tabs, moves, removed, ungrouped };
 }
 
 const config = { enabled: true, groupTitle: "GitHub PRs", groupColor: "blue", closeMissing: true };
@@ -149,6 +154,20 @@ test("sync sorts existing and new tabs, preserves sub-pages and selection, and p
   moves.length = 0;
   await context.syncGroup("github-prs", config, 1);
   assert.equal(moves.length, 0, "an already sorted group needs no moves");
+});
+
+test("sync moves tabs that belong to no PR out of the group instead of closing them", async () => {
+  const job = "https://github.com/example/repo/actions/runs/5/job/6?pr=1";
+  const { context, tabs, removed, ungrouped } = backgroundContext([
+    { id: 1, url: prUrl(1), groupId: 7 },
+    { id: 5, url: job, groupId: 7 },
+    { id: 6, url: "https://example.com/", groupId: 7, active: true }
+  ], [prUrl(1)]);
+  await context.syncGroup("github-prs", config, 1);
+  assert.deepEqual(ungrouped, [5]);
+  assert.deepEqual(removed, []);
+  assert.equal(tabs.find(tab => tab.id === 5).groupId, -1);
+  assert.equal(tabs.find(tab => tab.id === 6).groupId, 7, "the active tab stays until the user leaves it");
 });
 
 test("sync sorts a new group with a mix of existing and newly created tabs", async () => {

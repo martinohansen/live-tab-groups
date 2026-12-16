@@ -225,6 +225,18 @@ async function syncGroup(providerId, config, windowId) {
       }
     }
 
+    // Firefox can add tabs opened from a PR tab to its group, for example an
+    // Actions job. Move tabs that belong to no PR out of the group instead of
+    // closing them, so that the group holds only PR tabs.
+    if (groupId !== null) {
+      const strays = (await tabsInGroup(groupId)).filter(t =>
+        t.url && t.url !== "about:blank" && !activeTabIds.has(t.id) && !provider.matchesUrl(t.url));
+      if (strays.length > 0) {
+        console.log(`[Live Tab Groups] Moving ${strays.length} non-PR tab(s) out of the group:`, strays.map(t => t.url));
+        await browser.tabs.ungroup(strays.map(t => t.id));
+      }
+    }
+
     // Prune tabs not in list
     if (config.closeMissing && groupId) {
       const inGroup = await tabsInGroup(groupId);
