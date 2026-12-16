@@ -104,6 +104,8 @@ class GitHubPRProvider {
   }
 
   // Normalize PR URL to base form (remove sub-paths like /files, /commits, etc.)
+  // GitHub ignores case in URLs, and links from mail or chat can differ in case
+  // from search results, so the normalized form is lowercase.
   normalizeUrl(url) {
     try {
       const u = new URL(url);
@@ -111,10 +113,10 @@ class GitHubPRProvider {
         // Match /owner/repo/pull/123 and strip everything after the PR number
         const match = u.pathname.match(/^(\/[^/]+\/[^/]+\/pull\/\d+)/);
         if (match) {
-          return `${u.origin}${match[1]}`;
+          return `${u.origin}${match[1]}`.toLowerCase();
         }
       }
-      return url;
+      return url.toLowerCase();
     } catch {
       return url;
     }
