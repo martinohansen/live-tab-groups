@@ -14,6 +14,8 @@ const DEFAULTS = {
       groupTitle: "GitHub PRs",
       groupColor: "blue",
       sortOrder: "oldest",
+      maxAge: 0,
+      maxAgeUnit: "months",
       pollMinutes: 5,
       closeMissing: true
     }

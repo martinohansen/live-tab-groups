@@ -11,6 +11,8 @@ const DEFAULTS = {
       groupTitle: "GitHub PRs",
       groupColor: "blue",
       sortOrder: "oldest",
+      maxAge: 0,
+      maxAgeUnit: "months",
       pollMinutes: 5,
       closeMissing: true
     }
@@ -37,6 +39,8 @@ async function loadOptions() {
   document.getElementById("github-prs-groupTitle").value = githubConfig.groupTitle || "";
   document.getElementById("github-prs-groupColor").value = githubConfig.groupColor || "blue";
   document.getElementById("github-prs-sortOrder").value = githubConfig.sortOrder || "oldest";
+  document.getElementById("github-prs-maxAge").value = githubConfig.maxAge || 0;
+  document.getElementById("github-prs-maxAgeUnit").value = githubConfig.maxAgeUnit || "months";
   document.getElementById("github-prs-pollMinutes").value = githubConfig.pollMinutes || 5;
   document.getElementById("github-prs-closeMissing").checked = githubConfig.closeMissing !== false;
 }
@@ -53,6 +57,8 @@ async function saveOptions() {
         groupTitle: document.getElementById("github-prs-groupTitle").value.trim() || "GitHub PRs",
         groupColor: document.getElementById("github-prs-groupColor").value,
         sortOrder: document.getElementById("github-prs-sortOrder").value,
+        maxAge: Math.max(0, parseInt(document.getElementById("github-prs-maxAge").value || "0", 10) || 0),
+        maxAgeUnit: document.getElementById("github-prs-maxAgeUnit").value,
         pollMinutes: Math.max(1, parseInt(document.getElementById("github-prs-pollMinutes").value || "5", 10)),
         closeMissing: document.getElementById("github-prs-closeMissing").checked
       }
@@ -131,6 +137,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     "github-prs-groupTitle",
     "github-prs-groupColor",
     "github-prs-sortOrder",
+    "github-prs-maxAge",
+    "github-prs-maxAgeUnit",
     "github-prs-pollMinutes",
     "github-prs-closeMissing"
   ];

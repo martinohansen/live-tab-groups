@@ -278,6 +278,22 @@
 
   <div class="preference-row">
     <div class="preference-label">
+      <label class="preference-label-text" for="github-prs-maxAge">Maximum PR age</label>
+      <span class="preference-description">Leave out PRs created earlier than this. 0 means no limit.</span>
+    </div>
+    <div class="preference-control">
+      <input type="number" id="github-prs-maxAge" min="0" value="0">
+      <select id="github-prs-maxAgeUnit" aria-label="Maximum PR age unit">
+        <option value="days">Days</option>
+        <option value="weeks">Weeks</option>
+        <option value="months">Months</option>
+        <option value="years">Years</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="preference-row">
+    <div class="preference-label">
       <span class="preference-label-text">Poll interval (minutes)</span>
       <span class="preference-description">How often to check for new pull requests</span>
     </div>

@@ -52,6 +52,7 @@ Providers are loaded in `manifest.json` under `background.scripts` before
   and keeps their open tabs, because the user may not sign in again soon
 - Accepts the legacy `query` setting until the options page saves `queries`
 - Combines results from multiple queries with deduplication
+- Adds a `created:>=` qualifier to each query when a maximum PR age is set
 - Normalizes PR URLs by stripping sub-paths such as `/files`, `/commits`, and
   `/checks` so tabs remain stable while navigating within a PR
 
@@ -59,7 +60,8 @@ Providers are loaded in `manifest.json` under `background.scripts` before
 
 - Provide the configuration UI
 - Save per-provider settings such as enablement, queries,
-  group title, group color, poll interval, and close-missing behavior
+  group title, group color, maximum PR age, poll interval, and close-missing
+  behavior
 - Recreate alarms when settings are saved
 - Expose a "Sync Now" button that sends a message to the background script
 
@@ -75,6 +77,8 @@ Configuration is stored in `browser.storage.local` under `cfg`:
       queries: ["is:pr is:open review-requested:@me"],
       groupTitle: "GitHub PRs",
       groupColor: "blue",
+      maxAge: 0,            // 0 means no limit
+      maxAgeUnit: "months", // days, weeks, months or years
       pollMinutes: 5,
       closeMissing: true
     }

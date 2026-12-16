@@ -13,6 +13,22 @@ class GitHubPRProvider {
     return [...new Set(queries.map(query => query.trim()).filter(Boolean))];
   }
 
+  // Return the "created:>=YYYY-MM-DD" qualifier for the maximum PR age, or ""
+  // when there is no limit. GitHub search does the filtering so that old PRs do
+  // not use up the result pages that sync reads.
+  createdQualifier(config, now = new Date()) {
+    const count = Number(config.maxAge);
+    if (!Number.isInteger(count) || count <= 0) return "";
+    const cutoff = new Date(now);
+    switch (config.maxAgeUnit) {
+      case "weeks": cutoff.setUTCDate(cutoff.getUTCDate() - count * 7); break;
+      case "months": cutoff.setUTCMonth(cutoff.getUTCMonth() - count); break;
+      case "years": cutoff.setUTCFullYear(cutoff.getUTCFullYear() - count); break;
+      default: cutoff.setUTCDate(cutoff.getUTCDate() - count);
+    }
+    return `created:>=${cutoff.toISOString().slice(0, 10)}`;
+  }
+
   // Search with the Firefox GitHub sign-in. Organizations that enforce SAML or
   // conditional access accept the browser session, so there is no token to
   // re-authorize. The endpoint is the JSON form of the github.com search page
@@ -26,10 +42,12 @@ class GitHubPRProvider {
     const sort = sortOrder === "title" ? "" : `&s=created&o=${sortOrder === "newest" ? "desc" : "asc"}`;
     const allPRs = new Map();
     const ssoBlockedOrgs = new Set();
+    const created = this.createdQualifier(config);
 
     for (const query of queries) {
+      const q = created ? `${query} ${created}` : query;
       for (let page = 1; page <= maxPages; page++) {
-        const url = `https://github.com/search?q=${encodeURIComponent(query)}&type=pullrequests${sort}&p=${page}`;
+        const url = `https://github.com/search?q=${encodeURIComponent(q)}&type=pullrequests${sort}&p=${page}`;
         let search;
         try {
           const r = await fetch(url, { credentials: "include", headers: { Accept: "application/json" } });
@@ -130,6 +148,8 @@ class GitHubPRProvider {
       groupTitle: "GitHub PRs",
       groupColor: "blue",
       sortOrder: "oldest",
+      maxAge: 0,
+      maxAgeUnit: "months",
       pollMinutes: 5,
       closeMissing: true
     };
